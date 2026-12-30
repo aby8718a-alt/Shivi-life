@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "SHIVI LIFE",
+    "slug": "shivi-life",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {"backgroundColor":"#F5F6FC"},
+    "ios": {"supportsTablet": true, "bundleIdentifier":"com.shiviaiventures.shivilife"},
+    "android": {"package":"com.shiviaiventures.shivilife", "adaptiveIcon":{"backgroundColor":"#F5F6FC"}},
+    "web": {"bundler":"metro"}
+  }
+}
