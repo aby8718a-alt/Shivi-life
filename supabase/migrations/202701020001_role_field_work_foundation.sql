@@ -5,7 +5,7 @@
 create table if not exists public.shivi_role_grants (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null check (role in ('sales_agent','collection_agent','team_leader','manager')),
+  role text not null check (role in ('sales_agent','collection_agent','team_leader','manager','admin')),
   branch_id uuid,
   granted_by uuid references auth.users(id),
   is_active boolean not null default true,
@@ -111,20 +111,6 @@ create table if not exists public.shivi_targets (
   check(period_end >= period_start)
 );
 
-create table if not exists public.shivi_approval_requests (
-  id uuid primary key default gen_random_uuid(),
-  requested_by uuid not null references auth.users(id),
-  approver_id uuid references auth.users(id),
-  team_id uuid references public.shivi_teams(id),
-  request_type text not null,
-  title text not null,
-  details text,
-  status text not null default 'pending' check (status in ('pending','approved','rejected')),
-  decision_note text,
-  decided_at timestamptz,
-  created_at timestamptz not null default now()
-);
-
 -- RLS is enabled immediately. Policies are deliberately restrictive until
 -- organization membership/branch administration is configured by an owner.
 alter table public.shivi_role_grants enable row level security;
@@ -135,7 +121,6 @@ alter table public.shivi_field_visits enable row level security;
 alter table public.shivi_leads enable row level security;
 alter table public.shivi_collection_entries enable row level security;
 alter table public.shivi_targets enable row level security;
-alter table public.shivi_approval_requests enable row level security;
 
 -- Users may read only their own role grants. No client-side INSERT/UPDATE policy exists.
 drop policy if exists shivi_role_grants_read_own on public.shivi_role_grants;
@@ -168,12 +153,5 @@ create policy shivi_collection_agent_scope on public.shivi_collection_entries
 drop policy if exists shivi_targets_owner_scope on public.shivi_targets;
 create policy shivi_targets_owner_scope on public.shivi_targets
   for select to authenticated using (owner_id = auth.uid());
-drop policy if exists shivi_approval_request_scope on public.shivi_approval_requests;
-create policy shivi_approval_request_scope on public.shivi_approval_requests
-  for select to authenticated using (requested_by = auth.uid() or approver_id = auth.uid());
-drop policy if exists shivi_approval_request_insert_own on public.shivi_approval_requests;
-create policy shivi_approval_request_insert_own on public.shivi_approval_requests
-  for insert to authenticated with check (requested_by = auth.uid());
-
--- No policies are added for team/member administration or target/approval writes:
--- those require trusted manager authorization and must not be self-service.
+-- Team/member administration and target writes remain restricted until trusted
+-- owner/manager authorization policies are added. No approval workflow is used.
