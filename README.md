@@ -1,29 +1,61 @@
-# SHIVI LIFE — project review build
+# SHIVI LIFE
 
-SHIVI LIFE is a React Native / Expo app by Shivi AI Ventures. This archive contains the reviewed source project, not a published or production-tested app.
+SHIVI LIFE is a Hindi-first, multilingual daily-life companion by Shivi AI Ventures, built with Expo, React Native and Supabase.
 
-## Setup
+## Current MVP features
 
-1. Install Node.js LTS and dependencies: `npm ci`.
-2. Copy `.env.example` to `.env`.
-3. Set the Supabase project URL and **publishable** key in `.env`:
-   - `EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co`
-   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY`
-4. Set `EXPO_PUBLIC_AUTH_REDIRECT_URL` to a redirect URI that is registered in Supabase Auth → URL Configuration. The example is `shivilife://reset-password`; for web testing, use the actual HTTPS URL of the deployed app instead.
-5. In Supabase Auth → URL Configuration, add the exact redirect URI to Redirect URLs. Configure the Site URL to the real SHIVI LIFE app URL, not the Shivi AI Ventures marketing website.
-6. Start the app: `npx expo start --web` or `npx expo start`.
+- Supabase email/password sign-up, sign-in, sign-out and password recovery
+- Hindi-first interface with language selection and light/dark appearance
+- Home dashboard
+- Expense entry and recent expense list
+- Personal reminders with completion status
+- Private notes with delete
+- Offline basic calculator (addition, subtraction, multiplication, division and percentage)
+- Profile preferences
+- User-owned database rows protected by Supabase Row Level Security
 
-## Important Supabase notes
+The AI assistant, document upload/PDF workflows, voice features, push notifications, family sharing and paid plans are not part of this MVP. They require separate provider, privacy, cost and store-compliance work.
 
-- Keep `service_role` and all secret keys out of the app and out of source control.
-- Confirm Row Level Security is enabled on `shivi_profiles`, `shivi_expenses`, `shivi_reminders`, and `shivi_notes`, with user-owned policies based on `auth.uid() = user_id`.
-- The app uses `shivi_expenses` and `shivi_profiles`. The reminders, notes, AI assistant, documents, and planner screens are not implemented yet.
-- Configure email confirmation templates and the allowed redirect URLs before testing signup and password recovery.
+## Backend
+
+The app is configured to use the existing Shivi AI Ventures Supabase project in ap-south-1. The mobile client uses only a Supabase publishable key. Never add a service-role or secret key to this repository or client app.
+
+Optional local overrides can be placed in an untracked `.env` file using `.env.example` as a template.
+
+The following tables are present and have RLS enabled with authenticated owner-scoped policies:
+- `shivi_profiles`
+- `shivi_expenses`
+- `shivi_reminders`
+- `shivi_notes`
+
+## Run locally
+
+1. Install Node.js 20 LTS.
+2. Run `npm ci`.
+3. Run `npm run typecheck`.
+4. Run `npx expo start` for device testing or `npx expo start --web` for web testing.
+
+## Android build
+
+The EAS configuration includes a preview profile that produces an installable APK:
+
+```bash
+npx eas-cli login
+npx eas-cli build --platform android --profile preview
+```
+
+A production Android App Bundle can be built with:
+
+```bash
+npx eas-cli build --platform android --profile production
+```
+
+An Expo/EAS account and Android signing credentials are required to produce and distribute the APK. No paid build or store submission is initiated automatically.
 
 ## Password recovery
 
-The app now sends password recovery with an explicit redirect URL, listens for Supabase's `PASSWORD_RECOVERY` event, and displays a new-password form. The redirect URI must be registered in Supabase and must open this app. A dashboard setting alone cannot make an arbitrary Codespaces preview URL a reliable native deep link.
+Register the actual app redirect URI in Supabase Auth → URL Configuration. For web deployments, set `EXPO_PUBLIC_AUTH_REDIRECT_URL` to the deployed app URL and add it to the allowed Redirect URLs. For native builds, register the `shivilife://reset-password` deep link.
 
-## Verification status
+## Privacy and release checklist
 
-The source was reviewed and updated. Dependency installation (`npm ci`) timed out in the build environment, so TypeScript checking and an Expo build could not be completed here. Test on a device/browser after installing dependencies and configuring `.env`.
+Before public release, publish a privacy policy, terms, support/grievance contact and a working data export/account deletion flow. Test signup, email confirmation, password recovery, data isolation, Android device behavior and accessibility. Do not market this MVP as fully production-ready until those checks and store requirements are complete.
