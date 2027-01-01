@@ -21,6 +21,14 @@
     "web": {
       "bundler": "metro"
     },
-    "scheme": "shivilife"
+    "scheme": "shivilife",
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow SHIVI FIELD PRO to capture your location when you save a customer visit."
+        }
+      ]
+    ]
   }
 }
