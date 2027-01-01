@@ -50,7 +50,7 @@ A production Android App Bundle can be built with:
 npx eas-cli build --platform android --profile production
 ```
 
-An Expo/EAS account and Android signing credentials are required to produce and distribute the APK. No paid build or store submission is initiated automatically.
+A GitHub Actions workflow also builds a debug APK on pushes to `main` and stores it as a short-lived workflow artifact. A debug APK is for testing, not Play Store release. An Expo/EAS account and Android signing credentials are required for a production-signed release. No paid build or store submission is initiated automatically.
 
 ## Password recovery
 
