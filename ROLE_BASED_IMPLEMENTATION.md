@@ -30,7 +30,7 @@ After authentication, users see a role workspace. A user may select only roles g
 - Organization-wide dashboard for authorized scope
 - Team and branch performance reports
 - Target and planning overview
-- Approval/request queue
+- No approval or request queue; normal field work proceeds without approval.
 - Data export and audit overview
 
 ## Shared tools
@@ -48,13 +48,13 @@ After authentication, users see a role workspace. A user may select only roles g
 - Store role grants in a server-controlled profile/role table.
 - Enforce access with Supabase Row Level Security and server-side policies.
 - Never expose team/customer/collection data solely based on a client-side role choice.
-- Keep audit fields for role grants and sensitive approvals.
+- Keep audit fields for role grants and sensitive administrative changes.
 - Do not display sample/demo records as real customer data.
 
 ## Delivery and testing sequence
 1. Role selection, role grant model, role-specific dashboards and shared Help/AI entry points.
 2. Sales and collection workflows with validated database tables and RLS.
-3. Team Leader and Manager aggregation, approvals and scoped reporting.
+3. Team Leader and Manager aggregation, team-scoped reporting and secure team administration.
 4. Route planning, Excel import, GPS visit status and realistic photo assets.
 5. Remaining general-purpose tools, exports and integrations.
 6. Run TypeScript checks, unit/integration tests, Android build and install-based acceptance tests.
