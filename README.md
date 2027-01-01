@@ -59,3 +59,8 @@ Register the actual app redirect URI in Supabase Auth → URL Configuration. For
 ## Privacy and release checklist
 
 Before public release, publish a privacy policy, terms, support/grievance contact and a working data export/account deletion flow. Test signup, email confirmation, password recovery, data isolation, Android device behavior and accessibility. Do not market this MVP as fully production-ready until those checks and store requirements are complete.
+
+
+## SHIVI FIELD PRO transition
+
+The approved product direction is SHIVI FIELD PRO for Collection Agents, Sales Agents and General Field Executives. The first implementation commit adds a Field Pro workspace with work-mode selection, a manual planned-distance petrol estimator (distance / bike mileage × petrol price), and a separate daily budget input. This is an early UI foundation only: Excel/XLSX import, geocoding, road-network route optimization, maps, GPS photo proof, customer visit storage, follow-up notifications, report export, offline sync, manager dashboards and SOS are not yet implemented or verified. See `FIELD_PRO_ROADMAP.md` for the staged scope and release gates.
