@@ -1,33 +1,29 @@
-# SHIVI LIFE v0.2 — Expo + Supabase starter
+# SHIVI LIFE — project review build
 
-Premium light/dark theme, multilingual onboarding, Supabase email/password authentication, password reset, profile greeting, expense entry and personal expense list.
+SHIVI LIFE is a React Native / Expo app by Shivi AI Ventures. This archive contains the reviewed source project, not a published or production-tested app.
 
 ## Setup
-1. Install Node.js LTS.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env` and add the Supabase project URL and **publishable** key from Supabase Project Settings → API.
-4. Run `npx expo start` and scan the QR code using Expo Go.
 
-Never put a Supabase `service_role` or secret key in the app. The client uses the publishable key and database Row Level Security.
+1. Install Node.js LTS and dependencies: `npm ci`.
+2. Copy `.env.example` to `.env`.
+3. Set the Supabase project URL and **publishable** key in `.env`:
+   - `EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co`
+   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY`
+4. Set `EXPO_PUBLIC_AUTH_REDIRECT_URL` to a redirect URI that is registered in Supabase Auth → URL Configuration. The example is `shivilife://reset-password`; for web testing, use the actual HTTPS URL of the deployed app instead.
+5. In Supabase Auth → URL Configuration, add the exact redirect URI to Redirect URLs. Configure the Site URL to the real SHIVI LIFE app URL, not the Shivi AI Ventures marketing website.
+6. Start the app: `npx expo start --web` or `npx expo start`.
 
-## Current implementation
-- Email/password sign-up and sign-in via Supabase Auth.
-- Password reset email request.
-- Theme toggle (light/dark).
-- UI language selection for Hindi, English, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi and Urdu. Translation coverage is being expanded screen by screen.
-- Expense insert/list from `public.shivi_expenses`.
-- Reminders, AI assistant, document tools and native notifications are UI roadmap items, not implemented yet.
+## Important Supabase notes
 
-## Supabase schema already provisioned
-`shivi_profiles`, `shivi_expenses`, `shivi_reminders`, `shivi_notes`; RLS enabled with user ownership policies. The app currently uses `shivi_expenses`.
+- Keep `service_role` and all secret keys out of the app and out of source control.
+- Confirm Row Level Security is enabled on `shivi_profiles`, `shivi_expenses`, `shivi_reminders`, and `shivi_notes`, with user-owned policies based on `auth.uid() = user_id`.
+- The app uses `shivi_expenses` and `shivi_profiles`. The reminders, notes, AI assistant, documents, and planner screens are not implemented yet.
+- Configure email confirmation templates and the allowed redirect URLs before testing signup and password recovery.
 
-## Important launch checks
-- Enable leaked-password protection in Supabase Auth.
-- Configure email confirmation and deep links before production mobile release.
-- Add privacy policy, account deletion, data export, abuse controls, age-appropriate protections and app-store disclosures.
-- Test with real devices and multiple accounts before launch.
+## Password recovery
 
-## Project files
-- `PRODUCT_BLUEPRINT.md` — product scope and phased roadmap.
-- `database-schema.sql` — reference schema used for the first database foundation.
-- `.env` — prefilled with the project's Supabase URL and publishable key for this starter. The publishable key is intended for client apps; do not add secret/service-role keys here.
+The app now sends password recovery with an explicit redirect URL, listens for Supabase's `PASSWORD_RECOVERY` event, and displays a new-password form. The redirect URI must be registered in Supabase and must open this app. A dashboard setting alone cannot make an arbitrary Codespaces preview URL a reliable native deep link.
+
+## Verification status
+
+The source was reviewed and updated. Dependency installation (`npm ci`) timed out in the build environment, so TypeScript checking and an Expo build could not be completed here. Test on a device/browser after installing dependencies and configuring `.env`.
