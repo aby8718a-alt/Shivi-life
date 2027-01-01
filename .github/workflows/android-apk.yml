@@ -16,7 +16,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npx expo prebuild --platform android --no-install
       # A release variant embeds the Metro JS bundle in the APK.
       - name: Build standalone APK
