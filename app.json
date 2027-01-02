@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "SHIVI FIELD PRO",
-    "slug": "shivi-life",
+    "slug": "shivi-field-pro",
     "version": "0.4.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -10,10 +10,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.shiviaiventures.shivilife"
+      "bundleIdentifier": "com.shiviaiventures.shivifieldpro"
     },
     "android": {
-      "package": "com.shiviaiventures.shivilife",
+      "package": "com.shiviaiventures.shivifieldpro",
       "adaptiveIcon": {
         "backgroundColor": "#F5F6FC"
       }
@@ -21,7 +21,7 @@
     "web": {
       "bundler": "metro"
     },
-    "scheme": "shivilife",
+    "scheme": "shivifieldpro",
     "plugins": [
       [
         "expo-location",
