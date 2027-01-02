@@ -55,7 +55,7 @@ export default function App(){
 
  function parseCsvRows(input:string):string[][]{
    const rows:string[][]=[];let row:string[]=[];let cell='';let quoted=false;
-   for(let i=0;i<input.length;i++){const ch=input[i];if(ch==='"'){if(quoted&&input[i+1]==='"'){cell+='"';i++}else quoted=!quoted;}else if(ch===','&&!quoted){row.push(cell.trim());cell='';}else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&input[i+1]==='\\n')i++;row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);row=[];cell='';}else cell+=ch;}
+   for(let i=0;i<input.length;i++){const ch=input[i];if(ch==='"'){if(quoted&&input[i+1]==='"'){cell+='"';i++}else quoted=!quoted;}else if(ch===','&&!quoted){row.push(cell.trim());cell='';}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&input[i+1]==='\\n')i++;row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);row=[];cell='';}else cell+=ch;}
    row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);return rows;
  }
  async function importCustomerCsv(){
@@ -67,7 +67,7 @@ export default function App(){
      if(!asset.name.toLowerCase().endsWith('.csv'))return Alert.alert('CSV file required','For now, import an Excel-compatible CSV file. Save .xlsx as CSV first.');
      const csv=await FileSystem.readAsStringAsync(asset.uri,{encoding:FileSystem.EncodingType.UTF8});
      const rows=parseCsvRows(csv);if(rows.length<2)return Alert.alert('No customer rows','The CSV needs a header and at least one customer row.');
-     const headers=rows[0].map(x=>x.toLowerCase().replace(/\\s+/g,'_'));
+     const headers=rows[0].map(x=>x.toLowerCase().replace(/\s+/g,'_'));
      const col=(names:string[])=>headers.findIndex(h=>names.includes(h));
      const nameCol=col(['name','full_name','customer_name']);const phoneCol=col(['phone','mobile','phone_number']);const addressCol=col(['address','customer_address']);
      if(nameCol<0)return Alert.alert('Missing column','CSV must include a Name or full_name column.');
@@ -81,7 +81,7 @@ export default function App(){
  }
  async function exportCustomerCsv(){
    const rows=[['Name','Phone','Address'],...fieldCustomers.map(x=>[x.full_name||'',x.phone||'',x.address||''])];
-   const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n');
+   const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
    try{await Share.share({title:'SHIVI FIELD PRO Customers CSV',message:csv});}catch(e:any){Alert.alert('Export failed',e?.message||'Please try again.')}
  }
 
@@ -97,7 +97,7 @@ export default function App(){
    const payments=collectionEntries.filter(x=>reportDateMatch(x.collected_at));
    const total=payments.reduce((sum,x)=>sum+Number(x.amount||0),0);
    const rows=[['SHIVI FIELD PRO Activity Report'],['Period',fieldReportPeriod],['Role',fieldRole],['Leads',String(leads.length)],['Visits',String(visits.length)],['Collection entries',String(payments.length)],['Collection amount INR',String(total)],[],['Payment entries'],['Date','Amount INR','Mode','Remarks'],...payments.map(x=>[x.collected_at||'',String(x.amount||0),x.payment_mode||'',x.remarks||''])];
-   const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');
+   const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
    Share.share({title:'SHIVI FIELD PRO Activity Report',message:csv}).catch((e:any)=>Alert.alert('Export failed',e?.message||'Please try again.'));
  }
  function buildDailyFieldCsv(){
@@ -124,7 +124,7 @@ export default function App(){
  async function loadTeamMembers(teamId:string){const {data,error}=await supabase.rpc('shivi_team_member_directory',{p_team_id:teamId});if(error){Alert.alert('Members unavailable',error.message);return}setTeamMembers(data||[])}
  async function loadTeamReports(teamId:string){const {data,error}=await supabase.from('shivi_team_reports').select('id,author_id,report_date,title,summary,metrics,created_at').eq('team_id',teamId).order('created_at',{ascending:false}).limit(50);if(error){Alert.alert('Reports unavailable',error.message);return}setTeamReports(data||[])}
  function teamMemberLabel(userId:string){const member=teamMembers.find(x=>x.user_id===userId);if(userId===session?.user.id)return 'You';return member?.display_name||member?.email||userId.slice(0,8)+'…'}
- function exportTeamReports(){if(!activeTeam)return;const rows=[['SHIVI FIELD PRO · Team Reports'],['Team',activeTeam.name||'Team'],['Exported',new Date().toISOString()],[],['Date','Title','Summary','Author'],...teamReports.map(r=>[r.report_date||'',r.title||'',r.summary||'',teamMemberLabel(r.author_id)])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');Share.share({title:'SHIVI FIELD PRO Team Reports',message:csv}).catch((e:any)=>Alert.alert('Export failed',e?.message||'Please retry.'))}
+ function exportTeamReports(){if(!activeTeam)return;const rows=[['SHIVI FIELD PRO · Team Reports'],['Team',activeTeam.name||'Team'],['Exported',new Date().toISOString()],[],['Date','Title','Summary','Author'],...teamReports.map(r=>[r.report_date||'',r.title||'',r.summary||'',teamMemberLabel(r.author_id)])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');Share.share({title:'SHIVI FIELD PRO Team Reports',message:csv}).catch((e:any)=>Alert.alert('Export failed',e?.message||'Please retry.'))}
  async function postTeamReport(){if(!session?.user.id||!activeTeam||!teamReportTitle.trim()||!teamReportSummary.trim())return Alert.alert('Report details required','Enter a title and summary.');setTeamBusy(true);try{const {error}=await supabase.from('shivi_team_reports').insert({team_id:activeTeam.id,author_id:session.user.id,title:teamReportTitle.trim(),summary:teamReportSummary.trim(),report_date:new Date().toISOString().slice(0,10)});if(error)throw error;setTeamReportTitle('');setTeamReportSummary('');await loadTeamReports(activeTeam.id);Alert.alert('Report posted','Your team report is now shared.')}catch(e:any){Alert.alert('Report not posted',e?.message||'Please retry.')}finally{setTeamBusy(false)}}
  async function rotateTeamInvite(){if(!activeTeam)return;setTeamBusy(true);try{const {data,error}=await supabase.rpc('shivi_rotate_team_invite',{p_team_id:activeTeam.id});if(error)throw error;setTeamInviteCode(data);Alert.alert('Invite code renewed','Share the new code: '+data)}catch(e:any){Alert.alert('Could not rotate code',e?.message||'Please retry.')}finally{setTeamBusy(false)}}
  async function disableTeamInvite(){if(!activeTeam)return;setTeamBusy(true);try{const {error}=await supabase.rpc('shivi_disable_team_invite',{p_team_id:activeTeam.id});if(error)throw error;Alert.alert('Invite disabled','New members can no longer join with the old code.')}catch(e:any){Alert.alert('Could not disable invite',e?.message||'Please retry.')}finally{setTeamBusy(false)}}
