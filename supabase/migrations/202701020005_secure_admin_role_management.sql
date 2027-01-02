@@ -62,7 +62,7 @@ begin
     raise exception 'Active Super Admin access required';
   end if;
   if p_user_id is null then raise exception 'User is required'; end if;
-  if p_role not in ('sales_agent','collection_agent','team_leader','manager') then
+  if p_role is null or p_role not in ('sales_agent','collection_agent','team_leader','manager') then
     raise exception 'Only non-admin field roles can be managed here';
   end if;
   if not exists (select 1 from auth.users u where u.id = p_user_id) then
