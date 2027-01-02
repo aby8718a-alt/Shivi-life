@@ -1,8 +1,8 @@
-name: Build Android APK
+name: Build SHIVI FIELD PRO APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/field-pro-reference-design]
 jobs:
   android-apk:
     runs-on: ubuntu-latest
@@ -23,7 +23,7 @@ jobs:
         run: cd android && chmod +x gradlew && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: shivi-life-android-apk
+          name: shivi-field-pro-android-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
